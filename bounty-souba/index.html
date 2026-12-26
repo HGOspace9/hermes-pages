@@ -30,6 +30,18 @@ label small{font-weight:400;font-size:14px}
 input[type=number]{width:100%;height:48px;font:700 20px "Zen Kaku Gothic New",sans-serif;border:2px solid #fff;background:#fff;color:#14242e;padding:0 12px;border-radius:4px}
 input[type=range]{width:100%;height:44px;accent-color:#f0d9a4;margin:0}
 .ob{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:12px;align-items:center}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;margin-bottom:8px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch label{position:relative;cursor:pointer}
+.ch input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.ch span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid #fff;border-radius:4px;font-size:15px;line-height:1.3}
+.ch input:checked+span{background:var(--paper);border-color:var(--paper);color:var(--pi)}
+.ch input:checked+span::before{content:"✓";margin-right:6px}
+.ch input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+form details{border-color:#ffffff66;margin-top:12px}
+.act{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}.act[hidden]{display:none}
+.act button{min-height:44px;padding:0 14px;font:700 15px "Zen Kaku Gothic New",sans-serif;border:0;border-radius:4px;background:#fff;color:#14242e;cursor:pointer}
+.act #clr{background:none;color:#fff;text-decoration:underline;padding:0 4px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 section{padding:40px 0 0}
@@ -51,7 +63,7 @@ details{border-top:1px solid var(--line);margin-top:12px}summary{min-height:48px
 .left td,.left th{text-align:left}
 a{color:var(--band)}
 footer{padding:40px 0 56px}
-@media(min-width:800px){.top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}.g{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:28px 0 44px}h1{font-size:32px;margin-bottom:20px}}
+@media(min-width:800px){.top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start}.g{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:28px 0 44px}h1{font-size:32px;margin-bottom:20px}}
 @media(max-width:600px){.t th,.t td{padding:10px 4px;font-size:15px}td.m{font-size:16px}}
 </style></head><body>
 <header><div class="w"><h1>バウンティ相場</h1><div class="top">
@@ -64,6 +76,10 @@ footer{padding:40px 0 56px}
 <div class="two"><div><label for="sf">超フェスの数<br><small>分かれば</small></label><input type="number" id="sf" min="1" max="40" inputmode="numeric"></div>
 <div><label for="kk">金の欠片<br><small>初期垢はここだけ</small></label><input type="number" id="kk" min="0" max="20000" inputmode="numeric"></div></div>
 <div><label for="pr">言われた値段 <small>1＝1,000円（3なら3,000円）</small></label><input type="number" id="pr" min="0" step="0.1" inputmode="decimal"></div>
+<fieldset><legend>持っている超フェス <small id="cnt" style="font-weight:400;font-size:14px">押して選ぶ</small></legend>
+<div class="ch" id="c1"></div>
+<details><summary>ほかの超フェス30体から選ぶ</summary><div class="ch" id="c2"></div></details>
+<div class="act" id="act" hidden><button type="button" id="use"></button><button type="button" id="clr">全部はずす</button></div></fieldset>
 </form></div></div></header>
 <main class="w">
 <section><h2>強い垢ほど、値段の上がり方が大きい</h2>
@@ -78,7 +94,7 @@ footer{padding:40px 0 56px}
 <section><h2>値段を動かすもの</h2><div class="g" id="mv"></div></section>
 <section><h2>今の環境で強いキャラ</h2><p>1位は軍子。攻略サイト2つの評価が、上の4体で一致しています。</p>
 <table class="left"><tbody id="env"></tbody></table>
-<p class="sub" style="margin-top:12px">育った垢では、キャラごとの値段の差をまだ数字にできていません。同じオバブなら、上のキャラがいる方を選ぶ、という使い方をしてください。</p></section>
+<p class="sub" style="margin-top:12px">育った垢で値段の差が見えたのは軍子だけです。売買サイトでは、軍子入りと書いた垢の言い値が約1.6〜2.3倍でした。ただし、オープンチャットではまだ差が見えないので、上の計算には入れていません。</p></section>
 <section><h2>これから相場が動きそうな時</h2><dl>
 <dt>2027年1月ごろ　8周年の2体目の超フェス</dt><dd>過去の周年からの予想で、公式発表ではありません。新しいキャラが出ると、持っていない垢は安くなりやすいです（予想）。</dd>
 <dt>2027年2月（予定）　パスワードでのログインが終わる</dt><dd>バンダイナムコIDの公式発表です。パスキーが基本になるので、垢の受け渡しが難しくなり、値段が下がるかもしれません（下がるのは予想）。</dd></dl></section>
@@ -87,22 +103,27 @@ footer{padding:40px 0 56px}
 <p>売れたと分かるのは1件だけで、それも本人の話です。残りは、売り手の言い値と買い手が出した値段です。</p>
 <p>アカウントの売買はゲームの規約で禁止されていて、公式が停止を発表しています。買った後に使えなくなると、値段は0円になります。</p>
 <details><summary>集めた値段を見る（24件、うち20件を計算に使用）</summary><div class="scroll"><table class="left"><thead><tr><th>日</th><th>種類</th><th>値段</th><th>オバブ</th><th>超フェス</th><th>中身</th></tr></thead><tbody id="ev"></tbody></table></div></details>
-<details><summary>調べた所</summary><p>オープンチャット4部屋の履歴（2026年12月16日〜26日）。売買サイトの出品140件（<a href="https://gametrade.jp/opbr/exhibits">ゲームトレード</a>、<a href="https://matubusi-market.com/games/index/opbr/1/default">マツブシマーケット</a>、12月26日）。環境は<a href="https://kamigame.jp/onepiece-bountyrush/page/263853947595306109.html">神ゲー攻略</a>（12月25日）と<a href="https://game8.jp/opbr/816587">Game8</a>（12月17日）。ログインの変更は<a href="https://www.bandainamcoid.com/portal/info?mode=detail&id=1224">バンダイナムコID</a>。周年の予想は<a href="https://daily-guide.hatenablog.com/entry/2026/12/04/153437">個人ブログ</a>。停止の発表は<a href="https://x.com/OPBR_official/status/1605744936027947008">公式X</a>。</p></details></section>
+<details><summary>調べた所</summary><p>オープンチャット4部屋の履歴（2026年12月16日〜26日）。売買サイトの出品140件（<a href="https://gametrade.jp/opbr/exhibits">ゲームトレード</a>、<a href="https://matubusi-market.com/games/index/opbr/1/default">マツブシマーケット</a>、12月26日）。超フェスの全38体は<a href="https://kamigame.jp/onepiece-bountyrush/page/263716812913407544.html">神ゲー攻略の一覧</a>（12月24日）。環境は<a href="https://kamigame.jp/onepiece-bountyrush/page/263853947595306109.html">神ゲー攻略</a>（12月25日）と<a href="https://game8.jp/opbr/816587">Game8</a>（12月17日）。ログインの変更は<a href="https://www.bandainamcoid.com/portal/info?mode=detail&id=1224">バンダイナムコID</a>。周年の予想は<a href="https://daily-guide.hatenablog.com/entry/2026/12/04/153437">個人ブログ</a>。停止の発表は<a href="https://x.com/OPBR_official/status/1605744936027947008">公式X</a>。</p></details></section>
 </main><footer></footer>
 <script>{
 const $=i=>document.getElementById(i),E=Math.exp,R=v=>{const u=v<3000?100:v<20000?500:1000;return Math.round(v/u)*u},Y=v=>v.toLocaleString('ja-JP')+'円';
 const chat=[["12/16", "買い手", 16500, 133, null, "プレラン170・欠片800・サポ175%"], ["12/16", "買い手", 19000, 133, null, "プレラン170・欠片800・サポ175%"], ["12/16", "買い手", 19500, 133, null, "プレラン170・欠片800・サポ175%"], ["12/18", "買い手", 10000, 112, null, "完凸5体"], ["12/19", "買い手", 15000, 112, null, "完凸5体。「25日に15k出ました」"], ["12/19", "言い値", 2500, 35, 13, ""], ["12/19", "買い手", 2200, 35, 13, ""], ["12/21", "買い手", 30000, 171, 28, "売り手は断った"], ["12/21", "買い手", 30000, 171, 30, "売り手は保留"], ["12/21", "言い値", 67500, 182, null, "65〜70の間"], ["12/22", "言い値", 1500, null, 11, "欠片500以上（超フェス8〜14）"], ["12/22", "買い手", 1300, null, 11, "欠片500以上（超フェス8〜14）"], ["12/22", "言い値", 3000, null, 18, ""], ["12/22", "言い値", 20000, null, null, "おまかせ販売・オバブ122〜146（最低値の書き方なので計算に入れず）"], ["12/22", "言い値", 27000, 151, 28, "完凸3体・プレラン174"], ["12/23", "言い値", 2000, null, 18, "上と同じ垢の値下げ"], ["12/23", "言い値", 8000, 80, null, "Steamなし"], ["12/23", "言い値", 20000, null, null, "おまかせ販売・オバブ130〜154（最低値の書き方なので計算に入れず）"], ["12/24", "言い値", 25000, 151, 28, "上と同じ垢の値下げ"], ["12/24", "買い手", 70000, 214, null, "売り手は断った"], ["12/25", "言い値", 16000, null, null, "おまかせ販売・オバブ130〜153（最低値の書き方なので計算に入れず）"], ["12/25", "言い値", 25000, 154, 29, "完凸3体・プレラン174"], ["12/25", "成立", 13000, 108, null, "本人いわく「破格で売った」"], ["12/25", "成立", 2000, null, null, "オバブ30くらい・緑ニカ完凸。2〜3か月前の話なので計算に入れず"]];
 const byOb=o=>E(7.7455+1.5256*o/100),site=o=>E(8.4943+1.5256*o/100),both=(o,f)=>E(6.7284+.7876*o/100+.0749*f),bySf=f=>E(6.0538+.1326*f);
+const top8=['軍子','覚醒ルッチ','マーズ聖','ピーター聖','ニカボニー','ゾロ＆サンジ','四皇ルフィ','大海賊白ひげ'],rest=['炎帝サボ','勝者島ロー','ウォーキュリー聖','REDシャンクス','ナス寿郎聖','四皇黒ひげ','サターン聖','黄猿','クザン','黒ガープ','白シャンクス','S-スネーク','黒ロジャー','エース＆ヤマト','キッド＆ロー','ニカ（ギア5）','青ヤマト','ゼファー','青マム','閻魔ゾロ','夢ルフィ','赤ヤマト','緑おでん','黒ひげ（七武海）','おリン','赤犬','青シャンクス','青カイドウ','緑カイドウ','緑ロジャー'];
+const add={'軍子':1300,'ニカボニー':1100,'覚醒ルッチ':800,'ピーター聖':800,'ナス寿郎聖':800,'四皇ルフィ':650,'ゾロ＆サンジ':500,'四皇黒ひげ':450,'マーズ聖':400,'黒ガープ':400,'ニカ（ギア5）':400};
+const chip=n=>`<label><input type="checkbox" value="${n}"><span>${n}</span></label>`;$('c1').innerHTML=top8.map(chip).join('');$('c2').innerHTML=rest.map(chip).join('');
+const boxes=[...document.querySelectorAll('.ch input')],sel=()=>boxes.filter(b=>b.checked).map(b=>b.value);
 const num=i=>{const v=parseFloat($(i).value);return isFinite(v)&&v>=0?v:null};
 function calc(){let o=num('ob'),f=num('sf'),k=num('kk')||0;if(o!==null)o=Math.min(220,Math.max(5,o));if(f!==null)f=Math.min(40,Math.max(1,f));
- let m,w=1.3;if(o===null&&f===null){if(!k)return null;m=145+k*.34;return{m,lo:m/1.5,hi:m*1.5,o,f,k}}if(o===null){m=bySf(f);w=1.8}else m=f===null?byOb(o):both(o,f);
- return{m:m+k*.34,lo:m/w+k*.34,hi:m*w+k*.34,o,f}}
-function show(){const r=calc(),p=num('pr');
+ const h=sel();let m,w=1.3;if(o===null&&f===null){if(k){m=145+k*.34+h.reduce((a,n)=>a+(add[n]||300),0);return{m,lo:m/1.5,hi:m*1.5,o,f,k,h}}if(!h.length)return null;f=h.length}if(o===null){m=bySf(f);w=1.8}else m=f===null?byOb(o):Math.min(byOb(o)*1.6,Math.max(byOb(o)/1.6,both(o,f)));
+ return{m:m+k*.34,lo:m/w+k*.34,hi:m*w+k*.34,o,f,h}}
+function show(){const r=calc(),p=num('pr'),H=sel();$('cnt').textContent=H.length?H.length+'体を選択中':'押して選ぶ';$('act').hidden=!H.length;$('use').textContent='これで全部（'+H.length+'体で計算）';
  if(!r){$('lab').textContent='オバブを入れてください。初期垢なら欠片だけ';$('mid').textContent='—';$('lo').textContent=$('hi').textContent='—';$('say').textContent='';draw();return}
  $('lab').textContent=r.k?'初期垢・欠片'+r.k.toLocaleString('ja-JP')+'個の相場':[r.o!==null&&'オバブ'+r.o,r.f!==null&&'超フェス'+r.f+'体'].filter(Boolean).join('・')+'の相場';
  $('mid').textContent='¥'+R(r.m).toLocaleString('ja-JP');$('lo').textContent=Y(R(r.lo));$('hi').textContent=Y(R(r.hi));
  let s='';if(p){const y=p*1000;s=Y(Math.round(y))+'は、';s+=r.k?(y<r.lo?'安いです':y<=r.hi?'ふつうの値段です':'高めです。強いキャラがいるか確かめてください'):r.o===null&&y<r.lo?'安めです。オバブも確かめてください':y<r.m*.5?'安すぎます。詐欺や取り返しを疑ってください':y<r.lo?'安いです':y<=r.hi?'ふつうの値段です':'高いです'}
- else if(r.k)s='ダイヤ約5,000個つきの値段です。強いキャラ入りなら上がります';else if(r.o===null)s='オバブも分かると、もっと正確に出ます';else if(r.o>=180)s='実例が少ない強さなので、目安です';else if(r.o<=50)s='弱い垢は実例が少ないので、目安です';
+ else if(r.k)s=r.h.length?'選んだキャラの分を足しています（ダイヤ約5,000個つき）':'ダイヤ約5,000個つきの値段です。強いキャラ入りなら上がります';else if(r.o===null)s='オバブも分かると、もっと正確に出ます';else if(r.o>=180)s='実例が少ない強さなので、目安です';else if(r.o<=50)s='弱い垢は実例が少ないので、目安です';
+ if(!p&&r.o!==null&&H.length)s=H.includes('軍子')?'軍子入りです。売買サイトの言い値は高めなので、強気で出せるかもしれません':H.some(n=>top8.slice(1,4).includes(n))?'今の環境で強いキャラ入りです。高めを狙えるかもしれません':'いちばん強い4体は選ばれていません。安めに見ると安全です';
  $('say').textContent=s;
  document.querySelectorAll('#q tr').forEach(t=>t.classList.toggle('on',r.o!==null&&Math.abs(t.dataset.o-r.o)<=10));draw()}
 function draw(){const s=$('c'),W=s.clientWidth||340,H=340,l=52,b=34,t=16,X=o=>l+(W-l-12)*o/220,V=v=>H-b-(H-b-t)*Math.min(v,90000)/90000,A=[];for(let o=5;o<=220;o+=5)A.push(o);
@@ -119,9 +140,10 @@ $('k2').innerHTML=[['目玉なし','500〜750円'],['覚醒ルッチ','1,500円'
 $('mv').innerHTML=[['上がる',[['オバブの総数','いちばん効きます。オバブだけで見ると、20増えるごとに約1.4倍です。'],['超フェスの数','同じオバブなら、10体多いと約2倍です。'],['サポート率','170%以上が強い垢の目安。買い手がよく聞いています。'],['完凸・レベル100の超フェス','強い垢の出品文によく書かれます。いくら上がるかは、まだ数字にできていません。']]],['下がる',[['Steam連携あり','前の持ち主に取り返されやすいと見られ、「Steamなしがいい」と言う買い手がいます。'],['新しい超フェスがいない','環境が変わると、古い強キャラだけの垢は選ばれにくくなります（予想）。'],['急いで売る','超フェス18体の同じ出品が、3,000円から次の日に2,000円になりました。'],['金の欠片は、強い垢では小さい','1,000個で約340円。初期垢では大事でも、2万円の垢ではほぼ変わりません。']]]].map(c=>`<div><h3>${c[0]}</h3><dl>${c[1].map(d=>`<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl></div>`).join('');
 $('env').innerHTML=[['最強','軍子（12月16日に登場）'],['とても強い','覚醒ルッチ、マーズ聖、ピーター聖'],['強い','ゾロ＆サンジ、ルッチ＆ルフィ、大海賊白ひげ、四皇ニカルフィ、ニカボニー'],['使える','人獣カイドウ、キング、炎帝サボ、勝者島ロー、ウォーキュリー聖']].map(a=>`<tr><td style="white-space:nowrap;font-weight:900">${a[0]}</td><td>${a[1]}</td></tr>`).join('');
 $('ev').innerHTML=chat.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${Y(c[2])}</td><td>${c[3]||'—'}</td><td>${c[4]||'—'}</td><td>${c[5]||'—'}</td></tr>`).join('');
-const ids=['ob','sf','kk','pr'],save=()=>Object.fromEntries(ids.map(i=>[i,$(i).value])),load=d=>{if(d)for(const i of ids)if(typeof d[i]==='string')$(i).value=d[i];$('obr').value=$('ob').value||133;show()};
+const ids=['ob','sf','kk','pr'],save=()=>({...Object.fromEntries(ids.map(i=>[i,$(i).value])),h:sel()}),load=d=>{if(d){for(const i of ids)if(typeof d[i]==='string')$(i).value=d[i];if(Array.isArray(d.h))for(const b of boxes)b.checked=d.h.includes(b.value)}$('obr').value=$('ob').value||133;show()};
 $('obr').addEventListener('input',()=>{$('ob').value=$('obr').value;show()});
 $('ob').addEventListener('input',()=>{$('obr').value=$('ob').value||5});
+$('use').addEventListener('click',()=>{$('sf').value=sel().length;show()});$('clr').addEventListener('click',()=>{for(const b of boxes)b.checked=false;show()});
 $('f').addEventListener('input',show);$('f').addEventListener('submit',e=>e.preventDefault());
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(save);if(hot&&hot.ready)hot.ready(load);else load(hot&&hot.data);
 const ro=new ResizeObserver(draw);ro.observe($('c'));
