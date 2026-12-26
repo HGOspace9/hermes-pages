@@ -84,6 +84,15 @@ footer{padding:40px 0 56px}
 #c{height:420px;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
 #c .t{font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 #c .red{fill:var(--red)}
+#vs{display:grid;gap:16px;max-width:640px;margin-top:20px}
+#vs .r{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 20px;align-items:center;padding-right:20px}
+#vs .n{font-weight:900}
+#vs .b{position:relative;height:32px}
+#vs .k{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}#vs .k.o{width:3px;margin-left:-1px;background:var(--sub)}
+#vs .g{position:absolute;top:7px;height:18px;background:var(--sub);opacity:.38}
+#vs .x{position:relative;height:22px;font-size:14px}#vs .x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+#vs .d{position:absolute;top:9px;width:14px;height:14px;margin-left:-7px;transform:rotate(45deg);background:var(--bg);border:3px solid var(--ink)}
+#vs .t{grid-column:1/-1;font-size:14px;line-height:1.5}#vs .t b{font-size:15px}
 </style></head><body>
 <header><div class="w"><h1>バウンティ相場</h1><div class="top">
 <div class="poster" aria-live="polite">
@@ -102,8 +111,12 @@ footer{padding:40px 0 56px}
 </form></div></div></header>
 <main class="w">
 <section><h2>ほとんどの強さで、オープンチャットのほうが安い</h2>
-<p>灰色の点はゲームトレードで売れた垢、青い点はオープンチャットの例です（言い値は15%引いてあります）。赤い印が、いま調べている垢です。</p>
+<p>灰色の点はゲームトレードで売れた垢、青い点はオープンチャットの例、ひし形はマツブシマーケットの出品です（言い値は15%引いてあります）。赤い印が、いま調べている垢です。</p>
 <div id="box"><svg id="c" role="img" aria-label="強さと値段のグラフ"></svg></div></section>
+<section><h2>強い垢は、マツブシのほうが高く売れた例がある</h2>
+<p>同じ超フェスの数の垢で、売れた値段を比べました。ゲームトレードで売れた値段の真ん中を、1倍としています。ひし形がマツブシ、灰色の帯がゲームトレードで売れた垢の半分が入る幅です。</p>
+<div id="vs"></div>
+<p class="sub" style="margin-top:12px">マツブシで売れた値段は5件だけなので、まだ傾向です。バウンティの出品数は、ゲームトレードが8,016件、マツブシが203件でした（12月26日、<a href="https://price-rank.com/p/3162">プライスランク</a>）。</p></section>
 <section><h2>早見表</h2><p>左の3つは、オープンチャットの値段です。「売り出し」は、値下げされる分を足した額です。右はしは、ゲームトレードで売れた値段の真ん中あたりです。180と200の行は、オープンチャットの実例が2つだけなので目安です。</p>
 <table class="t"><thead><tr><th>オバブ</th><th>安い</th><th>決まる額</th><th>売り出し</th><th>サイト</th></tr></thead><tbody id="q"></tbody></table></section>
 <section><h2>初期垢（石垢）は、欠片とキャラで決まる</h2>
@@ -152,7 +165,7 @@ function show(){const r=calc(),p=num('pr'),H=sel();$('cnt').textContent=H.length
  mark(r.o);setUser(r.o,r.m,gv,r.lo,r.hi)}
 let setUser=()=>{};
 /* グラフ */{
-const pts=chat.filter(c=>c[3]).map(c=>[c[3],c[2]*(c[1]==='言い値'?CUT:1)]);let user={o:null,m:0,s:0};
+const pts=chat.filter(c=>c[3]).map(c=>[c[3],c[2]*(c[1]==='言い値'?CUT:1)]);const mats=[[123,35000*CUT],[33,3000*CUT],[116,35000*CUT],[10,1000*CUT],[12,3000]];/* マツブシ: [オバブ, 円(言い値は15%引き)] 最後の1件だけ売れた値段 */let user={o:null,m:0,s:0};
 const NS=$("c"),FONT='"Zen Kaku Gothic New",sans-serif';
 /* 範囲: 横の始まり・終わり、縦の上限、横の目盛り、縦の目盛り */
 const views={
@@ -193,7 +206,7 @@ function draw(fast){fast=fast===true;
  const line=(fn,s,e)=>{let d="";for(let i=0;i<=80;i++){const o=s+(e-s)*i/80;d+=(i?"L":"M")+f(x(o))+" "+f(y(fn(o)))}return d};
  const area=(s,e)=>line(o=>byOb(o)*1.3,s,e)+line(o=>byOb(o)/1.3,e,s).replace("M","L")+"Z";
  const s0=Math.max(5,a),e0=Math.min(220,b),cut=Math.min(Math.max(FEW,s0),e0);
- const inX=d=>d[0]>=V.a&&d[0]<=V.b,S=sold.filter(inX),C=pts.filter(inX),over=S.filter(d=>d[1]>V.top).length;
+ const inX=d=>d[0]>=V.a&&d[0]<=V.b,S=sold.filter(inX),C=pts.filter(inX),M=mats.filter(inX),Z=C.concat(M),over=S.filter(d=>d[1]>V.top).length;
  let g=`<defs><clipPath id="cp"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs>`;
  for(const v of V.yt)g+=`<line x1="${L}" x2="${R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${f(y(v)+5)}" text-anchor="end">${tick(v)}</text>`;
  for(const o of V.xt)g+=`<line x1="${f(x(o))}" x2="${f(x(o))}" y1="${B}" y2="${B+5}" stroke="var(--sub)"/><text x="${f(x(o))}" y="${B+21}" text-anchor="middle">${o}</text>`;
@@ -209,6 +222,7 @@ function draw(fast){fast=fast===true;
  if(e0>cut)g+=`<path d="${line(byOb,cut,e0)}" fill="none" stroke="var(--band)" stroke-width="3" stroke-dasharray="5 6"/>`;
  g+=`</g><g id="cur"></g>`;
  for(const d of C)g+=`<circle cx="${f(x(d[0]))}" cy="${f(y(d[1]))}" r="5" fill="var(--band)" stroke="var(--bg)" stroke-width="2"/>`;
+ for(const d of M){const X=x(d[0]),Q=y(d[1]);g+=`<path d="M${f(X)} ${f(Q-7)}L${f(X+7)} ${f(Q)}L${f(X)} ${f(Q+7)}L${f(X-7)} ${f(Q)}Z" fill="var(--bg)" stroke="var(--ink)" stroke-width="2.5"/>`}
  const uin=user.o!==null&&user.o>=V.a&&user.o<=V.b,ux=x(user.o),uy=Math.max(T+9,Math.min(B-9,y(user.m)));
  if(uin)g+=`<circle cx="${f(ux)}" cy="${f(uy)}" r="9" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`;
 
@@ -220,14 +234,14 @@ function draw(fast){fast=fast===true;
   for(const q of put)if(r.x<q.x+q.w+8&&q.x<r.x+r.w+8&&r.y<q.y+q.h+4&&q.y<r.y+r.h+4)c+=5000;
   if(c>=lim)return c;if(leads.some(p=>hit(r,p[0],p[1],3)))c+=1500;
   if(LS.some(p=>hit(r,p[0],p[1],4)))c+=900;
-  if(c>=lim)return c;for(const d of C)if(hit(r,x(d[0]),y(d[1]),8))c+=800;
+  if(c>=lim)return c;for(const d of Z)if(hit(r,x(d[0]),y(d[1]),8))c+=800;
   if(c>=lim)return c;for(const [px,py] of SP)if(hit(r,px,py,5))c+=14;
   if(uin){if(hit(r,ux,uy,13))c+=3000;if(ux>r.x-3&&ux<r.x+r.w+3&&r.y+r.h>Math.min(uy,y(user.s))&&r.y<Math.max(uy,y(user.s)))c+=400}
   return c};
  const end=(r,k)=>[Math.max(r.x+6,Math.min(r.x+r.w-6,k.px)),k.py<r.y?r.y:k.py>r.y+r.h?r.y+r.h:r.y+r.h/2];
  /* 引き出し線が、ほかの名札・線・青い点をまたがないように */
  const lead=(r,k)=>{const [ex,ey]=end(r,k);let c=0;for(let t=.15;t<.97;t+=.05){const X=k.px+(ex-k.px)*t,Y=k.py+(ey-k.py)*t;
-  if(put.some(q=>hit(q,X,Y,2)))c+=200;if(t>.2&&LS.some(p=>Math.hypot(p[0]-X,p[1]-Y)<3.5&&Math.hypot(p[0]-k.px,p[1]-k.py)>8))c+=130;if(C.some(d=>Math.hypot(x(d[0])-X,y(d[1])-Y)<7))c+=15}return c};
+  if(put.some(q=>hit(q,X,Y,2)))c+=200;if(t>.2&&LS.some(p=>Math.hypot(p[0]-X,p[1]-Y)<3.5&&Math.hypot(p[0]-k.px,p[1]-k.py)>8))c+=130;if(Z.some(d=>Math.hypot(x(d[0])-X,y(d[1])-Y)<7))c+=15}return c};
  const place=(s,cands,cls,near)=>{const w=tw(s,700)+2,h=18;let best=null;
   for(const k of cands){const r={x:k.x-w*k.ax,y:k.y-h*k.ay,w,h};
    if(r.x<L+4||r.x+w>R-2||r.y<T+2||r.y+h>B-2)continue;
@@ -279,6 +293,8 @@ let raf=0;let last=0,tm=0;setUser=(o,m,s,lo,hi)=>{if(o!==user.o)view=o===null?"a
 
 }
 $('q').innerHTML=[30,50,80,100,120,140,160,180,200].map(o=>`<tr data-o="${o}"><td>${o}</td><td>${Y(R(byOb(o)/1.3))}</td><td class="m">${Y(R(byOb(o)))}</td><td>${Y(R(byOb(o)/CUT))}</td><td>${Y(R(site(o)))}</td></tr>`).join('');
+const vs=[[37, 151100, 66718, 89500, 152500, 8], [22, 28900, 14925, 20000, 25750, 54], [10, 1200, 3400, 5500, 7250, 119], [9, 3000, 3000, 5270, 6980, 133], [7, 1000, 2500, 4400, 6300, 167]];/* 超フェス, マツブシ, GT25%, GT真ん中, GT75%, GT件数 */
+{const P=v=>(v/2*100).toFixed(1)+'%',tk=[0,.5,1,1.5,2];$('vs').innerHTML=vs.map(([k,y,a,m,b,n])=>`<div class="r"><div class="n">${k}体</div><div class="b" role="img" aria-label="超フェス${k}体。マツブシはゲームトレードの${(y/m).toFixed(1)}倍">${tk.map(v=>`<i class="k${v===1?' o':''}" style="left:${P(v)}"></i>`).join('')}<i class="g" style="left:${P(a/m)};width:${P((b-a)/m)}"></i><i class="d" style="left:${P(y/m)}"></i></div><div class="t">マツブシ <b>${Y(y)}</b>・ゲームトレード <b>${Y(R(m))}</b></div></div>`).join('')+`<div class="r"><div></div><div class="x">${tk.map(v=>`<span style="left:${P(v)}">${v}倍</span>`).join('')}</div></div>`}
 $('k1').innerHTML=[['500〜1,000個',400],['2,000〜3,000個',1000],['8,000〜9,000個',3000]].map(a=>`<tr><td>${a[0]}</td><td class="m">${Y(a[1])}</td></tr>`).join('');
 $('k2').innerHTML=[['目玉なし','500〜750円'],['覚醒ルッチ','1,500円'],['ピーター聖','1,500円'],['ニカボニー','1,800円'],['軍子','2,000円'],['ルッチ＋ピーター聖','3,000円'],['軍子＋ルッチ＋黒ガープ','5,500円']].map(a=>`<tr><td>${a[0]}</td><td class="m">${a[1]}</td></tr>`).join('');
 $('mv').innerHTML=[['上がる',[['オバブの総数','いちばん効きます。オープンチャットでは、20増えるごとに約1.4倍です。'],['超フェスの数','同じオバブなら、ふつうより10体多いと、ゲームトレードで約1.4倍、オープンチャットで約1.2倍です。'],['軍子がいる','ゲームトレードでは、同じ強さの垢の約2.5倍で売れています（10件。幅は2〜3.7倍）。'],['ニカボニーがいる','約1.3倍で売れています（40件ほど）。'],['サポート率','170%以上が強い垢の目安で、買い手がよく聞いています。ただ、同じオバブなら値段の差ははっきり出ていません。'],['完凸・レベル100の超フェス','強い垢の出品文によく書かれます。同じオバブなら、値段の差はほとんど出ていません。']]],['下がる',[['Steam連携あり','前の持ち主に取り返されやすいと見られ、「Steamなしがいい」と言う買い手がいます。値段の差は、まだはっきり出ていません。'],['新しい超フェスがいない','環境が変わると、古い強キャラだけの垢は選ばれにくくなります（予想）。'],['値下げ交渉','言い値は、だいたい15%下がります。ゲームトレードで値下げして売れた723件では、前の値段の84%が真ん中でした。オープンチャットで同じ垢が値下げした9例（プロスピも含む）も、約87%です。'],['急いで売る','超フェス18体の同じ出品が、3,000円から次の日に2,000円になりました。'],['金の欠片は、強い垢では小さい','1,000個で約340円。初期垢では大事でも、2万円の垢ではほぼ変わりません。']]]].map(c=>`<div><h3>${c[0]}</h3><dl>${c[1].map(d=>`<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join('')}</dl></div>`).join('');
